@@ -50,4 +50,43 @@ app.post("/api/chat",limit,async(req,res)=>{
   res.json({provider,model,text});
  }catch(e){console.error("provider request failed",e);res.status(500).json({error:"Server error. Check deployment logs."});}
 });
-app.listen(PORT,"0.0.0.0",()=>console.log(`VEXORA AI running on ${PORT}`));
+
+app.post("/api/voice",limit,async(req,res)=>{
+ try{
+  const key=process.env.ELEVENLABS_API_KEY;
+  if(!key)return res.status(503).json({error:"ElevenLabs is not configured. Add ELEVENLABS_API_KEY to the server environment."});
+  const text=typeof req.body?.text==="string"?req.body.text.trim():"";
+  if(!text)return res.status(400).json({error:"Enter the text you want spoken."});
+  if(text.length>5000)return res.status(400).json({error:"Voice text is limited to 5,000 characters per request."});
+  const voiceId=String(req.body?.voiceId||process.env.ELEVENLABS_VOICE_ID||"").trim();
+  if(!/^[A-Za-z0-9_-]{5,80}$/.test(voiceId))return res.status(400).json({error:"Enter a valid ElevenLabs voice ID or configure ELEVENLABS_VOICE_ID on the server."});
+  const modelId=String(process.env.ELEVENLABS_MODEL_ID||"eleven_multilingual_v2");
+  const upstream=await fetch("https://api.elevenlabs.io/v1/text-to-speech/"+encodeURIComponent(voiceId)+"?output_format=mp3_44100_128",{
+   method:"POST",headers:{"xi-api-key":key,"Content-Type":"application/json","Accept":"audio/mpeg"},
+   body:JSON.stringify({text,model_id:modelId,voice_settings:{stability:0.5,similarity_boost:0.75}})
+  });
+  if(!upstream.ok){const raw=await upstream.text();let msg=raw;try{const parsed=JSON.parse(raw);msg=parsed?.detail?.message||parsed?.detail||raw}catch{}return res.status(502).json({error:String(msg).slice(0,500)||"ElevenLabs could not generate the voice."});}
+  res.setHeader("Content-Type","audio/mpeg");res.setHeader("Content-Disposition",'attachment; filename="zventa-voiceover.mp3"');
+  res.send(Buffer.from(await upstream.arrayBuffer()));
+ }catch(e){console.error("ElevenLabs request failed",e);res.status(500).json({error:"Voice generation failed. Check server logs and provider settings."});}
+});
+app.post("/api/image",limit,async(req,res)=>{
+ try{
+  const key=process.env.OPENAI_API_KEY;
+  if(!key)return res.status(503).json({error:"OpenAI image generation is not configured. Add OPENAI_API_KEY to the server environment."});
+  const prompt=typeof req.body?.prompt==="string"?req.body.prompt.trim():"";
+  if(!prompt)return res.status(400).json({error:"Enter an image prompt."});
+  if(prompt.length>4000)return res.status(400).json({error:"Image prompts are limited to 4,000 characters."});
+  const ratio=String(req.body?.ratio||"1:1");
+  const size=ratio==="16:9"?"1536x1024":ratio==="9:16"||ratio==="4:5"?"1024x1536":"1024x1024";
+  const upstream=await fetch("https://api.openai.com/v1/images/generations",{method:"POST",headers:{"Authorization":"Bearer "+key,"Content-Type":"application/json"},body:JSON.stringify({model:process.env.OPENAI_IMAGE_MODEL||"gpt-image-1",prompt,size,quality:"medium",output_format:"png"})});
+  const data=await upstream.json().catch(()=>({}));
+  if(!upstream.ok)return res.status(502).json({error:data?.error?.message||"Image provider request failed."});
+  const item=data?.data?.[0];
+  if(item?.b64_json)return res.json({image:"data:image/png;base64,"+item.b64_json});
+  if(item?.url)return res.json({image:item.url});
+  return res.status(502).json({error:"The image provider returned no image."});
+ }catch(e){console.error("Image generation failed",e);res.status(500).json({error:"Image generation failed. Check server logs and provider settings."});}
+});
+
+app.listen(PORT,"0.0.0.0",()=>console.log(`ZVENTA AI running on ${PORT}`));
