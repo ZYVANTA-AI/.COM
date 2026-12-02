@@ -1,12 +1,12 @@
 // ===================================
-// CREO Backend — AI Chat endpoint
-// Runs on Cloudflare Pages Functions.
-// Keeps your API key safe on the server.
+// CREO Backend — AI Chat endpoint (with login + credits)
 // ===================================
+
+import { verifyGoogleToken, getOrCreateUser, deductCredit } from "../_shared/credits.js";
 
 export async function onRequestPost(context) {
   try {
-    const { message } = await context.request.json();
+    const { idToken, message } = await context.request.json();
 
     if (!message) {
       return new Response(JSON.stringify({ error: "No message provided." }), {
@@ -15,8 +15,27 @@ export async function onRequestPost(context) {
       });
     }
 
-    // Your key is read from Cloudflare's environment variables,
-    // never written in this file. See README.md to set it.
+    // ---- Check login ----
+    const googleUser = await verifyGoogleToken(idToken);
+    if (!googleUser) {
+      return new Response(JSON.stringify({ error: "Please sign in first." }), {
+        status: 401,
+        headers: { "Content-Type": "application/json" }
+      });
+    }
+
+    // ---- Check / update credits ----
+    const db = context.env.DB;
+    const user = await getOrCreateUser(db, googleUser.email);
+
+    if (user.credits <= 0) {
+      return new Response(
+        JSON.stringify({ error: "No credits left today. Come back tomorrow for more." }),
+        { status: 402, headers: { "Content-Type": "application/json" } }
+      );
+    }
+
+    // ---- Call Gemini ----
     const apiKey = context.env.GEMINI_API_KEY;
 
     const geminiResponse = await fetch(
@@ -31,14 +50,17 @@ export async function onRequestPost(context) {
     );
 
     const data = await geminiResponse.json();
-
     const reply =
       data?.candidates?.[0]?.content?.parts?.[0]?.text ||
       "Sorry, no response was returned. Check your API key and quota.";
 
-    return new Response(JSON.stringify({ reply }), {
-      headers: { "Content-Type": "application/json" }
-    });
+    // ---- Spend 1 credit ----
+    await deductCredit(db, googleUser.email, 1);
+
+    return new Response(
+      JSON.stringify({ reply, remainingCredits: user.credits - 1 }),
+      { headers: { "Content-Type": "application/json" } }
+    );
 
   } catch (err) {
     return new Response(JSON.stringify({ error: err.message }), {

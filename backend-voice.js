@@ -1,12 +1,14 @@
 // ===================================
-// CREO Backend — Voice Studio endpoint
-// Runs on Cloudflare Pages Functions.
-// Needs an ElevenLabs API key (separate account).
+// CREO Backend — Voice Studio endpoint (with login + credits)
 // ===================================
+
+import { verifyGoogleToken, getOrCreateUser, deductCredit } from "../_shared/credits.js";
+
+const VOICE_COST = 2;
 
 export async function onRequestPost(context) {
   try {
-    const { text } = await context.request.json();
+    const { idToken, text } = await context.request.json();
 
     if (!text) {
       return new Response(JSON.stringify({ error: "No text provided." }), {
@@ -15,9 +17,27 @@ export async function onRequestPost(context) {
       });
     }
 
+    const googleUser = await verifyGoogleToken(idToken);
+    if (!googleUser) {
+      return new Response(JSON.stringify({ error: "Please sign in first." }), {
+        status: 401,
+        headers: { "Content-Type": "application/json" }
+      });
+    }
+
+    const db = context.env.DB;
+    const user = await getOrCreateUser(db, googleUser.email);
+
+    if (user.credits < VOICE_COST) {
+      return new Response(
+        JSON.stringify({
+          error: `Voice generation needs ${VOICE_COST} credits. You have ${user.credits} left today.`
+        }),
+        { status: 402, headers: { "Content-Type": "application/json" } }
+      );
+    }
+
     const apiKey = context.env.ELEVENLABS_API_KEY;
-    // A default ElevenLabs voice. You can change this to any voice ID
-    // from your ElevenLabs account.
     const voiceId = "21m00Tcm4TlvDq8ikWAM";
 
     const elevenResponse = await fetch(
@@ -28,10 +48,7 @@ export async function onRequestPost(context) {
           "Content-Type": "application/json",
           "xi-api-key": apiKey
         },
-        body: JSON.stringify({
-          text: text,
-          model_id: "eleven_monolingual_v1"
-        })
+        body: JSON.stringify({ text, model_id: "eleven_monolingual_v1" })
       }
     );
 
@@ -45,13 +62,18 @@ export async function onRequestPost(context) {
 
     const audioBuffer = await elevenResponse.arrayBuffer();
     const base64Audio = btoa(
-      new Uint8Array(audioBuffer).reduce((data, byte) => data + String.fromCharCode(byte), "")
+      new Uint8Array(audioBuffer).reduce((d, b) => d + String.fromCharCode(b), "")
     );
-    const audioUrl = `data:audio/mpeg;base64,${base64Audio}`;
 
-    return new Response(JSON.stringify({ audioUrl }), {
-      headers: { "Content-Type": "application/json" }
-    });
+    await deductCredit(db, googleUser.email, VOICE_COST);
+
+    return new Response(
+      JSON.stringify({
+        audioUrl: `data:audio/mpeg;base64,${base64Audio}`,
+        remainingCredits: user.credits - VOICE_COST
+      }),
+      { headers: { "Content-Type": "application/json" } }
+    );
 
   } catch (err) {
     return new Response(JSON.stringify({ error: err.message }), {

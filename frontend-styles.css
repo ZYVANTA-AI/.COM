@@ -55,6 +55,36 @@ body {
   letter-spacing: 1px;
 }
 
+.topbar-right {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.credits-badge {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  display: none; /* shown after login */
+}
+
+.user-chip {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.user-chip img {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+}
+
 /* ---------- Layout ---------- */
 .layout {
   display: grid;
@@ -233,6 +263,60 @@ textarea {
 .status-ok { color: #16a34a; }
 .status-error { color: #dc2626; }
 .status-loading { color: #d97706; }
+
+/* ---------- Plans ---------- */
+.plans-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+}
+
+.plan-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px;
+}
+
+.plan-card.highlight {
+  border: 2px solid var(--accent-mid);
+}
+
+.plan-card .price {
+  font-size: 28px;
+  font-weight: 700;
+  margin: 8px 0 14px;
+}
+
+.plan-card ul {
+  list-style: none;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.plan-card li {
+  padding: 5px 0;
+}
+
+.plan-card li::before {
+  content: "✓ ";
+  color: #16a34a;
+}
+
+/* ---------- Policies ---------- */
+.policy-block {
+  margin-bottom: 18px;
+}
+
+.policy-block h4 {
+  font-size: 14px;
+  margin-bottom: 6px;
+}
+
+.policy-block p {
+  font-size: 13px;
+  color: var(--text-muted);
+}
 
 /* ---------- Footer ---------- */
 .footer {

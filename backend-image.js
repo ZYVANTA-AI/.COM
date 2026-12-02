@@ -1,11 +1,14 @@
 // ===================================
-// CREO Backend — Image Studio endpoint
-// Runs on Cloudflare Pages Functions.
+// CREO Backend — Image Studio endpoint (with login + credits)
 // ===================================
+
+import { verifyGoogleToken, getOrCreateUser, deductCredit } from "../_shared/credits.js";
+
+const IMAGE_COST = 3; // images cost more credits than a chat message
 
 export async function onRequestPost(context) {
   try {
-    const { prompt } = await context.request.json();
+    const { idToken, prompt } = await context.request.json();
 
     if (!prompt) {
       return new Response(JSON.stringify({ error: "No prompt provided." }), {
@@ -14,10 +17,28 @@ export async function onRequestPost(context) {
       });
     }
 
+    const googleUser = await verifyGoogleToken(idToken);
+    if (!googleUser) {
+      return new Response(JSON.stringify({ error: "Please sign in first." }), {
+        status: 401,
+        headers: { "Content-Type": "application/json" }
+      });
+    }
+
+    const db = context.env.DB;
+    const user = await getOrCreateUser(db, googleUser.email);
+
+    if (user.credits < IMAGE_COST) {
+      return new Response(
+        JSON.stringify({
+          error: `Image generation needs ${IMAGE_COST} credits. You have ${user.credits} left today.`
+        }),
+        { status: 402, headers: { "Content-Type": "application/json" } }
+      );
+    }
+
     const apiKey = context.env.GEMINI_API_KEY;
 
-    // Gemini's image-capable model. If Google renames the model,
-    // update the name below to match their current docs.
     const geminiResponse = await fetch(
       `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash-exp-image-generation:generateContent?key=${apiKey}`,
       {
@@ -31,7 +52,6 @@ export async function onRequestPost(context) {
     );
 
     const data = await geminiResponse.json();
-
     const base64Image = data?.candidates?.[0]?.content?.parts?.find(
       (p) => p.inlineData
     )?.inlineData?.data;
@@ -43,11 +63,15 @@ export async function onRequestPost(context) {
       );
     }
 
-    const imageUrl = `data:image/png;base64,${base64Image}`;
+    await deductCredit(db, googleUser.email, IMAGE_COST);
 
-    return new Response(JSON.stringify({ imageUrl }), {
-      headers: { "Content-Type": "application/json" }
-    });
+    return new Response(
+      JSON.stringify({
+        imageUrl: `data:image/png;base64,${base64Image}`,
+        remainingCredits: user.credits - IMAGE_COST
+      }),
+      { headers: { "Content-Type": "application/json" } }
+    );
 
   } catch (err) {
     return new Response(JSON.stringify({ error: err.message }), {

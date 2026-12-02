@@ -1,12 +1,52 @@
 /* ===================================
    CREO — Frontend Logic
-   This file talks to YOUR backend server.
+   Talks to YOUR backend server + handles Google Sign-In.
    =================================== */
 
-// STEP 1: After you deploy your backend (see README.md),
-// paste its web address here. Example:
-// const BACKEND_URL = "https://creo-backend.pages.dev";
+// STEP 1: Paste your backend's address here (see README.md).
 const BACKEND_URL = "PASTE_YOUR_BACKEND_URL_HERE";
+
+// Holds the signed-in user's Google ID token once they log in.
+let currentIdToken = null;
+
+// Called automatically by the Google Sign-In button.
+async function handleGoogleLogin(response) {
+  currentIdToken = response.credential;
+
+  try {
+    const data = await callBackend("/api/me", { idToken: currentIdToken });
+
+    document.getElementById("signInButton").style.display = "none";
+
+    const userChip = document.getElementById("userChip");
+    userChip.style.display = "flex";
+    document.getElementById("userPicture").src = data.picture;
+    document.getElementById("userName").textContent = data.name || data.email;
+
+    const badge = document.getElementById("creditsBadge");
+    badge.style.display = "inline-block";
+    badge.textContent = data.credits + " credits";
+  } catch (err) {
+    alert("Login worked, but the backend could not be reached. Check BACKEND_URL in script.js.");
+    console.error(err);
+  }
+}
+
+function updateCreditsBadge(remaining) {
+  const badge = document.getElementById("creditsBadge");
+  if (typeof remaining === "number") {
+    badge.textContent = remaining + " credits";
+  }
+}
+
+function requireLogin(statusEl) {
+  if (!currentIdToken) {
+    statusEl.textContent = "Please sign in first (top-right button).";
+    statusEl.className = "status-line status-error";
+    return false;
+  }
+  return true;
+}
 
 // Small helper to call our own backend safely
 async function callBackend(path, body) {
@@ -17,8 +57,8 @@ async function callBackend(path, body) {
   });
 
   if (!response.ok) {
-    const errorText = await response.text();
-    throw new Error("Server error: " + errorText);
+    const errorData = await response.json().catch(() => ({}));
+    throw new Error(errorData.error || "Server error.");
   }
 
   return response.json();
@@ -30,6 +70,7 @@ async function sendChat() {
   const status = document.getElementById("chatStatus");
   const result = document.getElementById("chatResult");
 
+  if (!requireLogin(status)) return;
   if (!input) {
     status.textContent = "Please type a message first.";
     status.className = "status-line status-error";
@@ -40,14 +81,14 @@ async function sendChat() {
   status.className = "status-line status-loading";
 
   try {
-    const data = await callBackend("/api/chat", { message: input });
+    const data = await callBackend("/api/chat", { idToken: currentIdToken, message: input });
     result.textContent = data.reply;
+    updateCreditsBadge(data.remainingCredits);
     status.textContent = "Done.";
     status.className = "status-line status-ok";
   } catch (err) {
-    status.textContent = "Could not reach the backend. Check BACKEND_URL in script.js.";
+    status.textContent = err.message;
     status.className = "status-line status-error";
-    console.error(err);
   }
 }
 
@@ -57,6 +98,7 @@ async function generateImage() {
   const status = document.getElementById("imageStatus");
   const result = document.getElementById("imageResult");
 
+  if (!requireLogin(status)) return;
   if (!prompt) {
     status.textContent = "Please describe the image first.";
     status.className = "status-line status-error";
@@ -67,14 +109,14 @@ async function generateImage() {
   status.className = "status-line status-loading";
 
   try {
-    const data = await callBackend("/api/image", { prompt: prompt });
+    const data = await callBackend("/api/image", { idToken: currentIdToken, prompt });
     result.innerHTML = `<img src="${data.imageUrl}" alt="Generated image" style="max-width:100%;border-radius:10px;">`;
+    updateCreditsBadge(data.remainingCredits);
     status.textContent = "Done.";
     status.className = "status-line status-ok";
   } catch (err) {
-    status.textContent = "Could not reach the backend. Check BACKEND_URL in script.js.";
+    status.textContent = err.message;
     status.className = "status-line status-error";
-    console.error(err);
   }
 }
 
@@ -84,6 +126,7 @@ async function generateVoice() {
   const status = document.getElementById("voiceStatus");
   const result = document.getElementById("voiceResult");
 
+  if (!requireLogin(status)) return;
   if (!script) {
     status.textContent = "Please type a script first.";
     status.className = "status-line status-error";
@@ -94,14 +137,14 @@ async function generateVoice() {
   status.className = "status-line status-loading";
 
   try {
-    const data = await callBackend("/api/voice", { text: script });
+    const data = await callBackend("/api/voice", { idToken: currentIdToken, text: script });
     result.innerHTML = `<audio controls src="${data.audioUrl}" style="width:100%;"></audio>`;
+    updateCreditsBadge(data.remainingCredits);
     status.textContent = "Done.";
     status.className = "status-line status-ok";
   } catch (err) {
-    status.textContent = "Could not reach the backend. Check BACKEND_URL in script.js.";
+    status.textContent = err.message;
     status.className = "status-line status-error";
-    console.error(err);
   }
 }
 
@@ -111,6 +154,7 @@ async function generateWriting() {
   const status = document.getElementById("writingStatus");
   const result = document.getElementById("writingResult");
 
+  if (!requireLogin(status)) return;
   if (!input) {
     status.textContent = "Please type your instructions first.";
     status.className = "status-line status-error";
@@ -121,13 +165,13 @@ async function generateWriting() {
   status.className = "status-line status-loading";
 
   try {
-    const data = await callBackend("/api/chat", { message: "Writing task: " + input });
+    const data = await callBackend("/api/chat", { idToken: currentIdToken, message: "Writing task: " + input });
     result.textContent = data.reply;
+    updateCreditsBadge(data.remainingCredits);
     status.textContent = "Done.";
     status.className = "status-line status-ok";
   } catch (err) {
-    status.textContent = "Could not reach the backend. Check BACKEND_URL in script.js.";
+    status.textContent = err.message;
     status.className = "status-line status-error";
-    console.error(err);
   }
 }
