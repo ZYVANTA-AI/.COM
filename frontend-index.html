@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Creo — Creative AI Workspace</title>
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" href="assets/logo.svg">
+</head>
+<body>
+
+<!-- ===== Top bar ===== -->
+<div class="topbar">
+  <img src="assets/logo.svg" alt="Creo logo" class="logo-mark">
+  <div>
+    <div class="brand-name">Creo</div>
+    <div class="tagline">CREATE · PUBLISH · GROW</div>
+  </div>
+</div>
+
+<div class="layout">
+
+  <!-- ===== Sidebar ===== -->
+  <div class="sidebar">
+    <h4>Workspace</h4>
+    <a href="#chat">AI Chat</a>
+    <a href="#image">Image Studio</a>
+    <a href="#voice">Voice Studio</a>
+    <a href="#writing">Writing Studio</a>
+
+    <h4>Settings</h4>
+    <a href="#setup">Connect API keys</a>
+  </div>
+
+  <!-- ===== Main area ===== -->
+  <div class="main">
+
+    <!-- Hero -->
+    <div class="hero">
+      <h1>Your next big idea starts right here.</h1>
+      <p>Generate visuals, turn scripts into voiceovers, and chat with AI — all from one clean workspace.</p>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="document.getElementById('image').scrollIntoView()">Create an image ↗</button>
+        <button class="btn btn-secondary" onclick="document.getElementById('chat').scrollIntoView()">Open AI chat</button>
+      </div>
+    </div>
+
+    <!-- Quick launch cards -->
+    <div class="tool-grid">
+      <div class="tool-card">
+        <h3>✳ AI Chat</h3>
+        <p>Ask, brainstorm and create with connected AI models.</p>
+      </div>
+      <div class="tool-card">
+        <h3>▧ Image Studio</h3>
+        <p>Generate a visual and download it.</p>
+      </div>
+      <div class="tool-card">
+        <h3>♫ Voice Studio</h3>
+        <p>Turn text into a downloadable voiceover.</p>
+      </div>
+      <div class="tool-card">
+        <h3>✎ Writing Studio</h3>
+        <p>Draft, rewrite and brainstorm with AI.</p>
+      </div>
+    </div>
+
+    <!-- ===== AI Chat panel ===== -->
+    <div class="panel" id="chat">
+      <h2>AI Chat</h2>
+      <p class="panel-desc">Ask a question and get a response from your connected AI model.</p>
+
+      <label>Your message</label>
+      <textarea id="chatInput" placeholder="Type your question here..."></textarea>
+
+      <button class="btn btn-dark" onclick="sendChat()">Send message ↗</button>
+      <div class="status-line" id="chatStatus">Ready.</div>
+      <div class="result-box" id="chatResult">Your response will appear here.</div>
+    </div>
+
+    <!-- ===== Image Studio panel ===== -->
+    <div class="panel" id="image">
+      <h2>Image Studio</h2>
+      <p class="panel-desc">Describe the image you want and generate it.</p>
+
+      <label>Image prompt</label>
+      <input type="text" id="imagePrompt" placeholder="A cinematic sunset over mountains...">
+
+      <button class="btn btn-dark" onclick="generateImage()">Generate image ✧</button>
+      <div class="status-line" id="imageStatus">Ready.</div>
+      <div class="result-box" id="imageResult">Your image will appear here.</div>
+    </div>
+
+    <!-- ===== Voice Studio panel ===== -->
+    <div class="panel" id="voice">
+      <h2>Voice Studio</h2>
+      <p class="panel-desc">Turn your script into a natural-sounding voiceover.</p>
+
+      <label>Your script</label>
+      <textarea id="voiceScript" placeholder="Type the text you want narrated..."></textarea>
+
+      <button class="btn btn-dark" onclick="generateVoice()">Generate voiceover ♫</button>
+      <div class="status-line" id="voiceStatus">Ready.</div>
+      <div class="result-box" id="voiceResult">Your voiceover will appear here.</div>
+    </div>
+
+    <!-- ===== Writing Studio panel ===== -->
+    <div class="panel" id="writing">
+      <h2>Writing Studio</h2>
+      <p class="panel-desc">Draft, rewrite or brainstorm with AI.</p>
+
+      <label>Your instructions</label>
+      <textarea id="writingInput" placeholder="Write a short email about..."></textarea>
+
+      <button class="btn btn-dark" onclick="generateWriting()">Generate writing</button>
+      <div class="status-line" id="writingStatus">Ready.</div>
+      <div class="result-box" id="writingResult">Your result will appear here.</div>
+    </div>
+
+    <!-- ===== Setup / connect panel ===== -->
+    <div class="panel" id="setup">
+      <h2>Connect your API keys</h2>
+      <p class="panel-desc">
+        This website only shows the screens. The actual AI work happens on a small
+        backend server that holds your API keys safely. See <b>README.md</b> in this
+        project for the easy, step-by-step setup guide.
+      </p>
+      <p class="panel-desc">
+        Once your backend is live, open <b>script.js</b> and change the
+        <code>BACKEND_URL</code> value at the top to your backend's address.
+      </p>
+    </div>
+
+    <div class="footer">Creo · A cleaner way to create and publish</div>
+
+  </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+<svg width="64" height="64" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="creoGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FF7A45"/>
+      <stop offset="50%" stop-color="#FF4D6D"/>
+      <stop offset="100%" stop-color="#6C5CE7"/>
+    </linearGradient>
+  </defs>
+  <circle cx="32" cy="32" r="30" fill="url(#creoGradient)"/>
+  <path d="M42 22c-3.5-3.2-8-4.6-12.4-3.6C23.8 19.8 19.6 25 19.6 31.4c0 7.5 6 13.6 13.4 13.6 4.2 0 7.9-1.9 10.4-4.9"
+        fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="32" cy="31.6" r="5.4" fill="#FFFFFF"/>
+</svg>
