@@ -1,59 +1,45 @@
-# VEXORA AI — Flat-Root Platform Starter
+# ZVENTA AI — Creator Workspace
 
-All project files are at the ZIP root. There are **no nested folders** in this package.
+This repository contains a responsive browser interface and a Node.js backend. The project is being upgraded in a feature branch; review the feature list carefully before deploying.
 
-## What is included
-- `index.html` — responsive black/purple multi-tool dashboard.
-- `server.js` — Node.js backend with provider adapters for OpenAI Responses, Anthropic Messages and Gemini generateContent text chat.
-- `package.json` — server dependencies and start command.
-- `.env.example` — names of provider settings; contains no real keys.
-- `.gitignore` — prevents `.env` and dependencies from being committed.
-- Policy templates: privacy, terms, acceptable use, AI transparency, security, social media, cookie notice and moderation.
+## Included
+- `index.html`: responsive ZVENTA AI dashboard with AI chat, SEO assistant, image studio, voice studio, draft post editor, calendar and local project drafts.
+- `server.js`: secure server-side provider calls for OpenAI/Anthropic/Gemini text chat, OpenAI image generation and ElevenLabs text-to-speech.
+- `.env.example`: environment variable names only; no real credentials.
+- Policy templates and `package.json`.
 
 ## Run locally
-1. Install Node.js 20+.
-2. Extract ZIP. Open a terminal in the extracted root folder.
-3. Run `npm install`.
-4. Copy `.env.example` to `.env`.
-5. A parent/guardian should create and manage any provider accounts and approve possible billing. Put only keys they authorize into `.env`.
-6. Run `npm start`.
-7. Open `http://localhost:10000`.
+1. Install Node.js 20 or later.
+2. Run `npm install`.
+3. Copy `.env.example` to `.env`.
+4. A parent/guardian should manage provider accounts and approve any billing. Add authorized credentials only to the server environment.
+5. Run `npm start` and open `http://localhost:10000`.
 
-## Provider key names
-- `OPENAI_API_KEY`
-- `ANTHROPIC_API_KEY`
-- `GEMINI_API_KEY`
+## Server environment
+- Text: `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`.
+- Images: `OPENAI_API_KEY`, optional `OPENAI_IMAGE_MODEL` (default `gpt-image-1`).
+- Voice: `ELEVENLABS_API_KEY`, and either `ELEVENLABS_VOICE_ID` or a voice ID entered by the user. Optional `ELEVENLABS_MODEL_ID`.
+- `RATE_LIMIT_PER_MINUTE` controls the simple in-memory per-IP request throttle.
 
-Optional model overrides:
-- `OPENAI_MODEL`
-- `ANTHROPIC_MODEL`
-- `GEMINI_MODEL`
+Never put real provider keys in browser code, Git history, screenshots or chat. API access and billing are separate from consumer subscriptions and vary by provider.
 
-The defaults are examples and may need changing to models enabled for your account. Model access and billing vary by provider. API access is separate from consumer chat subscriptions. Never share real keys in chat or commit `.env`.
+## Current feature status
+- **Text chat:** uses the selected configured text provider.
+- **Image generation:** server route calls the OpenAI Images API; requires a configured key and an account/model with access.
+- **Voice generation:** server route calls ElevenLabs text-to-speech and returns MP3 audio; requires a configured key and valid voice ID.
+- **SEO assistant:** uses the configured text chat provider to draft platform-specific metadata.
+- **Post editor:** accepts local file selection and drafts title/caption/hashtags/mentions/comment/cover fields. It does not upload or publish files.
+- **Calendar and project drafts:** stored in the current browser only.
 
-## Publish online
-GitHub Pages is for static sites; it cannot run this Node backend. Use GitHub as source control and deploy the Node app to a Node-capable host such as Render:
-1. Create a GitHub repository and upload the files from this root. Keep `.env` out of GitHub.
-2. On Render, create a Web Service connected to the repository.
-3. Build command: `npm install`
-4. Start command: `npm start`
-5. Add provider keys as Render Environment secrets (not as source files).
-6. Deploy and test `/api/status` and each provider from the site.
-7. Add a custom domain only after HTTPS and privacy/policy details are configured.
+## Not implemented — do not advertise as active
+- Video generation or the requested Pro quota of two videos per day. This needs authenticated users, durable server-side quota storage, a video provider and job processing.
+- Social account verification, OAuth connections, cross-platform publishing or social analytics. A bio code alone does not grant publishing permissions; official OAuth scopes, platform eligibility and approved APIs are required.
+- File upload storage, cloud sync, accounts, subscriptions, payments, admin authentication, production-grade usage metering or multi-user database.
+- Audio/video muxing into an MP4. Voice currently downloads separately as MP3.
 
-## What is actually live in this starter
-- Once deployed and keys are configured: text chat through the selected OpenAI, Anthropic or Gemini provider.
-- AI-powered storyboard, writing, document text and audio brief generation use that same text-chat endpoint.
-- Local: prompt builder, image prompt builder, thumbnail PNG export, social content planner/calendar, project drafts and JSON export.
+The Pro card intentionally states that Pro is not activated. Do not remove this status or claim the daily video limit is enforced until the backend exists and is tested.
 
-## Not yet implemented
-- Image generation API execution.
-- Video generation/rendering.
-- Voice synthesis, music generation or audio editing.
-- OAuth and automatic posting to social networks.
-- Real accounts, database, cloud project sync, billing, enforceable free-tier quotas, admin authentication, moderation queue and analytics integrations.
+## Deployment
+GitHub Pages can host static files but cannot run this Node backend or keep provider credentials private. Deploy the Node app to a Node-capable service, configure environment secrets there, then test `/api/status`, `/api/chat`, `/api/image` and `/api/voice`. The repository's Pages URL alone will not activate server APIs.
 
-Do not advertise these as live until separately implemented and tested. Social posting requires official platform permissions and API review. A static UI page is not a secure admin console.
-
-## Flat ZIP structure
-The ZIP contains files only at its top level. No nested folders are included.
+All provider account creation, billing and publishing permissions must comply with provider terms and be managed with a parent or guardian.
