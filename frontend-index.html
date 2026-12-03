@@ -6,7 +6,6 @@
 <title>Creo — Creative AI Workspace</title>
 <link rel="stylesheet" href="styles.css">
 <link rel="icon" href="assets/logo.svg">
-<script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
 
@@ -16,27 +15,6 @@
   <div>
     <div class="brand-name">Creo</div>
     <div class="tagline">CREATE · PUBLISH · GROW</div>
-  </div>
-
-  <div class="topbar-right">
-    <div class="credits-badge" id="creditsBadge">0 credits</div>
-    <div class="user-chip" id="userChip">
-      <img id="userPicture" src="" alt="">
-      <span id="userName"></span>
-    </div>
-
-    <!-- Google Sign-In button renders here -->
-    <div id="g_id_onload"
-         data-client_id="PASTE_YOUR_GOOGLE_CLIENT_ID_HERE"
-         data-callback="handleGoogleLogin">
-    </div>
-    <div class="g_id_signin" id="signInButton"
-         data-type="standard"
-         data-size="medium"
-         data-theme="outline"
-         data-text="signin_with"
-         data-shape="pill">
-    </div>
   </div>
 </div>
 
@@ -51,9 +29,8 @@
     <a href="#writing">Writing Studio</a>
 
     <h4>Account</h4>
-    <a href="#plans">Plans & Credits</a>
+    <a href="#plans">Plans</a>
     <a href="#policies">Policies</a>
-    <a href="#setup">Connect API keys</a>
   </div>
 
   <!-- ===== Main area ===== -->
@@ -73,26 +50,26 @@
     <div class="tool-grid">
       <div class="tool-card">
         <h3>✳ AI Chat</h3>
-        <p>Ask, brainstorm and create with connected AI models. <b>1 credit</b> per message.</p>
+        <p>Ask, brainstorm and create with connected AI models.</p>
       </div>
       <div class="tool-card">
         <h3>▧ Image Studio</h3>
-        <p>Generate a visual and download it. <b>3 credits</b> per image.</p>
+        <p>Generate a visual and download it.</p>
       </div>
       <div class="tool-card">
         <h3>♫ Voice Studio</h3>
-        <p>Turn text into a downloadable voiceover. <b>2 credits</b> per voiceover.</p>
+        <p>Turn text into a downloadable voiceover.</p>
       </div>
       <div class="tool-card">
         <h3>✎ Writing Studio</h3>
-        <p>Draft, rewrite and brainstorm with AI. <b>1 credit</b> per request.</p>
+        <p>Draft, rewrite and brainstorm with AI.</p>
       </div>
     </div>
 
     <!-- ===== AI Chat panel ===== -->
     <div class="panel" id="chat">
       <h2>AI Chat</h2>
-      <p class="panel-desc">Sign in above, then ask a question and get a response from your connected AI model.</p>
+      <p class="panel-desc">Ask a question and get a response from your connected AI model.</p>
 
       <label>Your message</label>
       <textarea id="chatInput" placeholder="Type your question here..."></textarea>
@@ -143,29 +120,27 @@
 
     <!-- ===== Plans panel ===== -->
     <div class="panel" id="plans">
-      <h2>Plans & Credits</h2>
-      <p class="panel-desc">Every signed-in user gets free daily credits. Upgrade later for more.</p>
+      <h2>Plans</h2>
+      <p class="panel-desc">Simple and transparent. Credits & accounts will be added in a later upgrade.</p>
 
       <div class="plans-grid">
         <div class="plan-card highlight">
           <h3>Free</h3>
           <div class="price">$0</div>
           <ul>
-            <li>150 credits on your first sign-in</li>
-            <li>50 fresh credits every day after</li>
             <li>AI Chat, Image, Voice & Writing tools</li>
-            <li>Credits reset automatically — nothing to claim</li>
+            <li>Powered by Google Gemini</li>
+            <li>No sign-up required yet</li>
           </ul>
         </div>
 
         <div class="plan-card">
           <h3>Pro</h3>
-          <div class="price">https://buy.stripe.com/test_8x2fZid1n6hU34W1e82kw00</div>
+          <div class="price">Coming soon</div>
           <ul>
-            <li>Higher daily credit allowance</li>
+            <li>Daily credits & accounts</li>
             <li>Priority generation speed</li>
-            <li>Access to upcoming Video Studio</li>
-            <li>No daily cap on AI Chat</li>
+            <li>Upcoming Video Studio</li>
           </ul>
         </div>
       </div>
@@ -178,28 +153,13 @@
 
       <div class="policy-block">
         <h4>Privacy</h4>
-        <p>We store your email and your current credit balance so we can give you your daily free credits. We do not sell your data. Messages you send to AI tools are passed to the AI provider (Google Gemini, and others if you connect them) to generate a response.</p>
+        <p>Messages you send to AI tools are passed to the AI provider (Google Gemini, and others if you connect them) to generate a response. We do not sell your data.</p>
       </div>
 
       <div class="policy-block">
         <h4>Acceptable use</h4>
         <p>Please don't use Creo to generate illegal content, harassment, or material that violates the connected AI providers' own usage policies.</p>
       </div>
-
-      <div class="policy-block">
-        <h4>Credits</h4>
-        <p>Credits have no cash value, cannot be transferred, and reset daily. Unused credits do not carry over to the next day.</p>
-      </div>
-    </div>
-
-    <!-- ===== Setup / connect panel ===== -->
-    <div class="panel" id="setup">
-      <h2>Connect your API keys</h2>
-      <p class="panel-desc">
-        This website only shows the screens. The actual AI work happens on a small
-        backend server that holds your API keys safely. See <b>README.md</b> in this
-        project for the easy, step-by-step setup guide.
-      </p>
     </div>
 
     <div class="footer">Creo · A cleaner way to create and publish</div>

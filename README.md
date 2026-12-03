@@ -1,152 +1,89 @@
-# Creo — Full Setup Guide (Login + Credits)
+# Creo — Vercel Setup Guide (Aasan, Working Version)
 
-Is ZIP mein koi folder nahi hai — sirf files hain. Naam se pata chal jata hai
-har file GitHub par kahan jati hai:
+Aapne already apni repository Vercel se connect kar rakhi hai — isliye ab bas
+usi repository mein ye files sahi jagah daalni hain.
 
-| ZIP mein naam | GitHub par kahan rakhni hai |
+## File kahan jati hai
+
+| ZIP mein naam | Repository mein kahan rakhni hai |
 |---|---|
-| `frontend-index.html` | `index.html` |
-| `frontend-styles.css` | `styles.css` |
-| `frontend-script.js` | `script.js` |
+| `frontend-index.html` | `index.html` (root mein) |
+| `frontend-styles.css` | `styles.css` (root mein) |
+| `frontend-script.js` | `script.js` (root mein) |
 | `frontend-logo.svg` | `assets/logo.svg` |
-| `backend-credits.js` | `functions/_shared/credits.js` |
-| `backend-chat.js` | `functions/api/chat.js` |
-| `backend-image.js` | `functions/api/image.js` |
-| `backend-voice.js` | `functions/api/voice.js` |
-| `backend-me.js` | `functions/api/me.js` |
-| `backend-schema.sql` | (koi folder nahi — ye seedha command se run hoti hai, Step 6 dekhein) |
+| `api-chat.js` | `api/chat.js` |
+| `api-image.js` | `api/image.js` |
+| `api-voice.js` | `api/voice.js` |
 
-Website repo mein `frontend-` wali files jati hain. Backend repo mein baaki sab.
+**Important:** `api` folder ka naam bilkul `api` hi hona chahiye (chhote letters mein) —
+Vercel khud-ba-khud is folder ko dhoondta hai aur usko backend ki tarah chalata hai.
 
----
-
-## Kya naya hai is version mein
-
-- **Google Sign-In** — har user ko login karna hoga
-- **Credits system** — naya user → 150 credits, roz 50 fresh credits
-- **Plans aur Policies** sections website mein add ho gaye hain
-- AI Chat = 1 credit, Voice = 2 credits, Image = 3 credits (chahen to in numbers ko backend files mein badal sakte hain)
-
-**Zaroori baat:** Claude aur OpenAI ki apni API ko card/billing chahiye hoti hai
-(ye unki policy hai, hamari nahi). Is setup mein sirf **Gemini** use ho raha hai
-taake sab kuch 100% free rahe.
+Sabse badi khushi wali baat: is setup mein **ek hi website** hai — frontend aur
+backend dono ek hi jagah (Vercel) par deploy honge, isliye koi alag "backend URL"
+paste karne ki zaroorat nahi.
 
 ---
 
-## Step 1 — Gemini API key banayein (free, no card)
+## Step 1 — Purani files hata kar nayi daalein
+
+1. Apni GitHub repository kholein (jo Vercel se connected hai)
+2. Purani ZVENTA wali files (jo pehle thi) delete kar dein ya replace kar dein
+3. Upar wali table ke hisaab se nayi files sahi naam aur path par daalein
+
+---
+
+## Step 2 — Gemini API key banayein (free, no card)
 
 1. **aistudio.google.com** par jayein, Google account se sign in karein
 2. "Get API key" → "Create API key"
 3. Key copy kar ke rakh lein
 
-## Step 2 — (Optional) ElevenLabs key — sirf Voice Studio ke liye
+## Step 3 — (Optional) ElevenLabs key — sirf Voice Studio ke liye
 
 1. **elevenlabs.io** par free account banayein
 2. "API Keys" section se key copy karein
 
 ---
 
-## Step 3 — Google Sign-In button ke liye Client ID banayein (free, no card)
+## Step 4 — API keys ko Vercel mein daalein
 
-1. **console.cloud.google.com** par jayein, Google account se sign in karein
-2. Upar "Select a project" → "New Project" → koi bhi naam dein (jaise "Creo") → Create
-3. Left menu mein **"APIs & Services"** → **"Credentials"** par jayein
-4. **"Create Credentials"** → **"OAuth client ID"** choose karein
-5. Agar pehli baar hai to "Configure consent screen" mangega:
-   - User type: **External** choose karein
-   - App name: `Creo`, apna email daal dein, Save karte jayein
-6. Wapas Credentials par aa kar **OAuth client ID** banayein:
-   - Application type: **Web application**
-   - "Authorized JavaScript origins" mein apni website ka link daalein
-     (jaise `https://aapka-username.github.io`)
-7. **Client ID** mil jayega (ek lambi si string, `.apps.googleusercontent.com` par khatam hoti hai) — copy kar lein
+1. Vercel dashboard mein apna project kholein
+2. **Settings** → **Environment Variables**
+3. Naye variables banayein:
+   - Name: `GEMINI_API_KEY` → Value: (apni Gemini key)
+   - Name: `ELEVENLABS_API_KEY` → Value: (apni ElevenLabs key, agar banayi hai)
+4. **Save** karein
 
 ---
 
-## Step 4 — Backend files ko nayi GitHub repository mein daalein
+## Step 5 — Commit, push aur redeploy
 
-1. GitHub par nayi repository banayein, naam `creo-backend`
-2. Table ke hisaab se files ko sahi folder structure mein daalein:
-   - `functions/api/chat.js`
-   - `functions/api/image.js`
-   - `functions/api/voice.js`
-   - `functions/api/me.js`
-   - `functions/_shared/credits.js`
-
----
-
-## Step 5 — Cloudflare Pages par deploy karein (free, no card)
-
-1. **dash.cloudflare.com** par free account banayein
-2. **"Workers & Pages"** → **"Create application"** → **"Pages"** → **"Connect to Git"**
-3. `creo-backend` repository select karein → **"Save and Deploy"**
-4. Live URL mil jayega, jaisa `https://creo-backend.pages.dev` — isse copy kar lein
-
----
-
-## Step 6 — Database banayein (Cloudflare D1, free, no card)
-
-1. Cloudflare dashboard mein **"Workers & Pages"** → left menu mein **"D1 SQL Database"**
-2. **"Create database"** → naam dein `creo-db` → Create
-3. Database khulne ke baad, **"Console"** tab mein jayein
-4. `backend-schema.sql` file ka poora content copy karein aur console mein paste kar ke run karein — ye `users` table bana degi
-5. Ab apne Pages project (`creo-backend`) mein jayein → **Settings** → **Functions** → **D1 database bindings**
-6. **"Add binding"** dabayein:
-   - Variable name: `DB` (bilkul yehi likhein, chhota-bada letter match hona chahiye)
-   - D1 database: `creo-db` select karein
-7. Save karein aur project ko dobara deploy karein ("Retry deployment")
-
----
-
-## Step 7 — API keys ko Environment Variables mein daalein
-
-1. Usi Pages project mein: **Settings** → **Environment variables**
-2. Naye variables banayein:
-   - `GEMINI_API_KEY` → apni Gemini key
-   - `ELEVENLABS_API_KEY` → apni ElevenLabs key (agar banayi hai)
-3. Save karein, phir dobara deploy karein
-
----
-
-## Step 8 — Frontend files mein apni details daalein
-
-1. `frontend-script.js` kholein, sabse upar:
-   ```js
-   const BACKEND_URL = "PASTE_YOUR_BACKEND_URL_HERE";
-   ```
-   isko apne Cloudflare URL se badlein, jaise:
-   ```js
-   const BACKEND_URL = "https://creo-backend.pages.dev";
-   ```
-2. `frontend-index.html` kholein, ye line dhundein:
-   ```html
-   data-client_id="PASTE_YOUR_GOOGLE_CLIENT_ID_HERE"
-   ```
-   isko apne Step 3 wale Client ID se badlein
-3. Dono files save karein, naam chhota kar dein (`script.js`, `index.html`)
-
----
-
-## Step 9 — Frontend ko website repository mein daalein
-
-1. Apni asal website repository kholein (jahan GitHub Pages chal rahi hai)
-2. Files ko sahi naam aur path par daalein (table upar dekhein)
-3. Commit aur push kar dein — kuch minute mein live ho jayega
+1. Saari files apni repository mein commit kar ke push kar dein
+2. Vercel khud-ba-khud naya deployment shuru kar dega (GitHub se connected hai isliye)
+3. Agar automatic na ho to Vercel dashboard mein **"Redeploy"** button dabayein
+   (environment variables add karne ke baad ek baar redeploy zaroor karein)
 
 ---
 
 ## Test kaise karein
 
-1. Website kholein, top-right "Sign in with Google" button dabayein
-2. Login hote hi credits badge dikhega (pehli baar = 150 credits)
-3. AI Chat mein kuch likh kar "Send message" dabayein — jawab aana chahiye aur credits kam honi chahiye
-4. Agle din dobara aayenge to credits automatically 50 ho jayengi
+1. Apni live Vercel website kholein
+2. "AI Chat" section mein kuch likhein, "Send message" dabayein
+3. Kuch second mein AI ka jawab aana chahiye
+4. Same tareeqe se "Image Studio" aur "Voice Studio" bhi try karein
 
 ---
 
-## Agar kuch kaam na kare
+## Agar kaam na kare
 
-- **"Please sign in first"** aata rahe → Client ID ya Authorized origin galat ho sakta hai (Step 3 dobara check karein)
-- **"No credits left"** → ye theek kaam kar raha hai, matlab system sahi chal raha hai — agle din dobara try karein ya numbers khud badal lein
-- **Backend se jawab na aaye** → BACKEND_URL sahi hai check karein, aur Cloudflare Pages ka deployment "Success" dikhana chahiye
-- **Database error** → D1 binding ka naam bilkul `DB` hona chahiye, aur schema run hui honi chahiye (Step 6.4)
+- **"Server error"** aaye → Environment Variables sahi se daali gayi hain check karein, aur redeploy kiya hai ya nahi
+- **Image na bane** → Gemini ka image model naam badal sakta hai; Google AI Studio docs mein latest naam check karein aur `api/image.js` mein update karein
+- **Voice na bane** → ElevenLabs key sahi hai check karein; free tier ke limited minutes hote hain
+- Vercel ke "Deployments" tab mein jaa kar dekh sakte hain ke deployment "Ready" (green) hai ya "Error" (red) — agar red hai to wahi par exact error dikhega
+
+---
+
+## Agla step
+
+Jab ye basic version chal jaye, hum isme wapas **login aur daily-credits system**
+add kar sakte hain (jo maine pehle banaya tha) — bas tab batana.
