@@ -4,7 +4,7 @@
    =================================== */
 
 // STEP 1: Paste your backend's address here (see README.md).
-const BACKEND_URL = "PASTE_YOUR_BACKEND_URL_HERE";
+const BACKEND_URL = "https://frontend-index-chi.vercel.app";
 
 // Holds the signed-in user's Google ID token once they log in.
 let currentIdToken = null;
